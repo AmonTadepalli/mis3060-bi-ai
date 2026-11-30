@@ -1,0 +1,5 @@
+# HW7: the root .gitignore ignores *.csv; re-include the HW7 deliverable CSVs
+!data/growth_extract.csv
+!reports/*.csv
+# clean source CSVs stay local
+data/clean/
