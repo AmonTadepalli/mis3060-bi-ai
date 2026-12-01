@@ -48,10 +48,10 @@ hw07/
 | `scripts/00_make_extract.py`, `data/growth_extract.csv`, `data/README.md` | done |
 | `scripts/01_reconcile_kpis.py`, `reports/pandas_values.csv`, `reports/extract_check.csv` | done |
 | `powerbi/` DAX and build steps | done |
-| `dashboard/hw07.pbix`, `page1.png`, `page2.png` | **TO DO in Power BI Desktop** (`powerbi/BUILD_STEPS.md`) |
-| `reports/powerbi_values.csv`, `reports/kpi_reconciliation.csv` | **TO DO**: export with `dax_02_export_values.dax`, then run script 01 |
-| `claude/design_critique.md`, `before.png`, `after.png` | **TO DO**: needs the page screenshots |
-| `executive_summary.md` | draft; audit table "pending" until reconciliation passes |
+| `dashboard/hw07.pbix`, `page1.png`, `page2.png` | done (built 2026-11-30) |
+| `reports/powerbi_values.csv`, `reports/kpi_reconciliation.csv` | done: 47 of 47 match |
+| `claude/design_critique.md`, `before.png`, `after.png` | **TO DO (Amon)**: screenshots are ready; run prompt C in Claude Desktop |
+| `executive_summary.md` | draft; audit table verified against the reconciliation, final voice edit still to do |
 
 ## How to run
 The clean CSVs stay local, in the same place Assignment 6 reads them: put the 8 `Wildcat Capital Clean` CSVs in `hw06/data/clean/`. From the repo root, with the venv active:
@@ -72,7 +72,7 @@ python hw07/design/make_wireframes.py             # optional: redraws the wirefr
 - 2022 Net Flows and Market Change (quoted in the executive summary).
 
 ## Reconciliation result
-> **Pending:** run step 9 of `powerbi/BUILD_STEPS.md`, then the script, and replace this block with the result line it prints (expected "47 rows, 47 match, 0 mismatch") and the largest gap.
+**47 rows, 47 match, 0 mismatch.** `reports/powerbi_values.csv` was exported from DAX query view with `powerbi/dax_02_export_values.dax` and compared with `reports/pandas_values.csv` by `scripts/01_reconcile_kpis.py` (`reports/kpi_reconciliation.csv`). The largest gap is $0.0000107 on firm-level Market Change 2024 (Power BI 2,007,087,286.59999 vs pandas 2,007,087,286.6000006), which is floating-point noise far inside the 0.01 tolerance. Together with the extract check below, extract = pandas = Power BI for every reconciled slice.
 
 ## Extract check (Part D.3)
 `01_reconcile_kpis.py` sums the 2024 rows of `data/growth_extract.csv` to each tier and each region and compares them with the pandas KPI rows for the same slices (`reports/extract_check.csv`).
@@ -98,7 +98,7 @@ Both scripts were written and reviewed in a Claude Code session, including negat
 | dax_01 (`Title Top 10`, `Alt Top 10`) | The Page 2 table's visual-level **Top N = 10** filter also applies to the table's title and alt text measures, so `[Top 10 Client Share]` there would read 100% (top 10 of the top 10) | Fixed: added `[Segment Top 10 Share]` = `CALCULATE ( [Top 10 Client Share], REMOVEFILTERS ( dim_client[client_id] ) )` and used it in both |
 
 ## Filter audit
-> **Planned design. Confirm against the built file** (Filters pane on each page and visual) and correct anything that differs.
+Checked against the built file on 2026-11-30. Drill-through on UHNW gives Ending AUM $9.65bn, 244 clients, Avg AUM $39.54M, Fee Yield 36.1 bps, AUM-Weighted Alpha 1.41% "In line", Top 10 share 8.1%, all equal to the reconciled values (Filters pane on each page and each visual). The screenshots show the Filters pane open: there are no page- or report-level filters on either page; the year and risk profile are visible slicers on Page 1, and the Page 2 drill-through filter is named in its subtitle.
 
 ### Page 1: Growth Drivers
 | Level | Filter / interaction | Changes a number silently? |
@@ -111,16 +111,16 @@ Both scripts were written and reviewed in a Claude Code session, including negat
 | Waterfall | `Bridge[Step]` (disconnected table) all 3 steps | No: the table filters only the `[Bridge Value]` SWITCH, not the model |
 | Interaction | Tier bar ↔ Region bar: **Filter** (default was Highlight) | No: a click outlines the selected bar and every title rewrites itself for the selection |
 | Interaction | Tier / Region bar → Waterfall: **Filter** | No: the waterfall's title and labels update |
-| Interaction | Waterfall → all: **None** | No: clicking it changes nothing |
+| Interaction | Waterfall → all: left at the default (Filter) | No: `Bridge` has no relationships, so a click on a bridge step filters nothing on the other visuals |
 
 ### Page 2: Segment Detail
 | Level | Filter / interaction | Changes a number silently? |
 |---|---|---|
 | Report | none | — |
-| Page (drill-through) | `dim_client[client_tier]` = the tier drilled on (e.g. UHNW); optional `dim_advisor[region]` | No: named in the dynamic subtitle `[Subtitle Page 2]` |
+| Page (drill-through) | `dim_client[client_tier]` = the tier drilled on (e.g. UHNW); optional `dim_advisor[region]` | No: named in the dynamic subtitle `[Subtitle Page 2]` ("UHNW clients · 2024 · all regions"). Power BI Desktop lists it in the Drill through well of the Visualizations pane, not in the Filters pane, so `page2.png` shows it through the subtitle |
 | Carried (Keep all filters) | `dim_date[year]` = 2024, `dim_client[risk_profile]` from Page 1, any cross-filter selection active at drill time | **Risk:** a cross-filter from a clicked region bar is carried too. Mitigated: the subtitle shows the region when one is filtered; year shown in subtitle and titles |
 | Visual: Top 10 table | `dim_client[client_id]` Top N = 10 by `[Ending AUM]` | Affects only the rows shown. The title/alt-text share uses `[Segment Top 10 Share]`, which removes this filter, so it is not silently 100% |
-| Visual: cards, line chart | none beyond the page filters | No |
+| Visual: Ending AUM / Clients / Avg AUM / Fee Yield / Alpha (one multi-value card), line chart | none beyond the page filters | No |
 | Interaction | defaults (no edits) | No |
 
 ## Power BI notes
