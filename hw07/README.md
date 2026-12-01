@@ -45,20 +45,20 @@ hw07/
 └── claude/
     ├── prompts.md                 prompts used for the Claude Desktop steps
     ├── design_critique.md         Part E log
-    └── before.png / after.png     one accepted critique change (to add with Part E; not in the folder yet)
+    └── before.png / after.png     one accepted critique change (dark data labels)
 ```
 
 ### Status
 | Deliverable | Status |
 |---|---|
-| `design_plan.md`, `design/` wireframes, `design/prototypes/` | done (section 6 "final DAX / what I changed" to fill after building) |
+| `design_plan.md`, `design/` wireframes, `design/prototypes/` | done, including section 6 "final DAX / what I changed" |
 | `scripts/00_make_extract.py`, `data/growth_extract.csv`, `data/README.md` | done |
 | `scripts/01_reconcile_kpis.py`, `reports/pandas_values.csv`, `reports/extract_check.csv` | done |
 | `powerbi/` DAX and build steps | done |
 | `dashboard/hw07.pbix`, `page1.png`, `page2.png` | done (built 2026-11-30) |
 | `reports/powerbi_values.csv`, `reports/kpi_reconciliation.csv` | done: 47 of 47 match |
-| `claude/design_critique.md`, `before.png`, `after.png` | **TO DO (Amon)**: screenshots are ready; run prompt C in Claude Desktop |
-| `executive_summary.md` | draft; audit table verified against the reconciliation, final voice edit still to do |
+| `claude/design_critique.md`, `before.png`, `after.png` | done (8 suggestions, 3 accepted; before/after shows the dark data labels) |
+| `executive_summary.md` | final; audit table verified against the reconciliation |
 
 ## How to run
 The clean CSVs stay local, in the same place Assignment 6 reads them: put the 8 `Wildcat Capital Clean` CSVs in `hw06/data/clean/`. From the repo root, with the venv active:

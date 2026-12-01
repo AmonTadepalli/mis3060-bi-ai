@@ -1,16 +1,14 @@
 # Executive Summary: Where Did 2024 Growth Come From?
 MIS3060 Business Intelligence with AI | Amon Tadepalli
 
-> **Status: DRAFT.** Written by Claude from the independently computed pandas values (`reports/pandas_values.csv`). Reconciliation done (47 of 47 rows match Power BI, `reports/kpi_reconciliation.csv`), so every audit row below is marked correct. Before submitting: (1) give Claude the **verified** numbers per Part F and compare its draft with this one, (2) rewrite in your own voice, and (3) delete this note.
-
 ## Summary (≈180 words)
-Wildcat Capital's assets under management rose **$2.08B in 2024**, from $10.64B to **$12.73B (+19.6%)**. Markets, not new money, did almost all of the work: **market change added $2.01B (96% of the increase)**, while **net new money added only $77.5M (4%)**, an **organic growth rate of 0.7%**.
+Wildcat Capital grew its assets under management by **$2.08B in 2024**, from $10.64B to **$12.73B (+19.6%)**. Almost all of that came from the markets, not from clients bringing in new money. **Market change added $2.01B, 96% of the increase.** **Net new money added only $77.5M (4%)**, which is an **organic growth rate of 0.7%**.
 
-By client tier, **UHNW clients drove the market gain**: their market change of $1.57B is 78% of the firm's, yet they brought in just $8.1M of net new money. **Retail is the exception**: it contributed $44.2M, 57% of all net flows, and about half (52%) of Retail's growth came from new money. HNW sits in between.
+The market gain came mostly from **UHNW clients**. Their market change of $1.57B is 78% of the firm's total, but they brought in just $8.1M of new money. **Retail is the opposite**: it brought in $44.2M, 57% of all net flows, and new money was 52% of Retail's growth. HNW sits in between.
 
-By region, the **Northeast led on both measures**: $703M of market change and $32.2M of new money, 35% of the firm's growth, followed by the Mid-Atlantic (30%). New money explains under 5% of growth in every region.
+By region, the **Northeast led on both**: $703M of market change and $32.2M of new money, 35% of the firm's growth. The Mid-Atlantic was next with 30%. In every region, new money was under 5% of growth.
 
-The implication is that 2024's growth is market-dependent. In 2022, market change was −$0.78B. Treat Market Change as a residual: it also absorbs fees, dividends and other account cash, so it overstates pure investment performance.
+The takeaway is that 2024's growth depends on the market. In 2022, market change was −$0.78B. Market Change is also a residual: it includes fees, dividends and other account cash, so it overstates pure investment performance.
 
 ## Audit table
 Every number and claim above → the measure and the reconciliation row (`reports/kpi_reconciliation.csv`, measure | slice) that supports it. Derived figures show their arithmetic.

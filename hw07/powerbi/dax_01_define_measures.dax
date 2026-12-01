@@ -126,46 +126,56 @@ DEFINE
                 & FORMAT ( nf / 1e9, "+$#,0.00;-$#,0.00" ) & "B"
         )
 
+    // Title Bridge / Tier / Region: a negative-year branch so 2022 (AUM fell) reads correctly
     MEASURE _Measures[Title Bridge] =
-    VAR share = [Net Flows Share of Growth]
+    VAR chg = [AUM Change]
     RETURN
-        IF (
-            ISBLANK ( [AUM Change] ),
-            "Growth bridge needs a prior year",
-            "Net new money explains only " & FORMAT ( share, "0%" ) & " of the "
-                & FORMAT ( [AUM Change] / 1e9, "$#,0.00" ) & "B change"
+        SWITCH ( TRUE (),
+            ISBLANK ( chg ), "Growth bridge needs a prior year",
+            chg >= 0,
+                "Net new money explains only " & FORMAT ( [Net Flows Share of Growth], "0%" ) & " of the "
+                    & FORMAT ( chg / 1e9, "$#,0.00" ) & "B change",
+            "AUM fell " & FORMAT ( -chg / 1e9, "$#,0.00" ) & "B: markets "
+                & FORMAT ( [Market Change] / 1e9, "+$#,0.00;-$#,0.00" ) & "B, net new money "
+                & FORMAT ( [Net Flows] / 1e6, "+$#,0.0;-$#,0.0" ) & "M"
         )
 
     MEASURE _Measures[Title Tier] =
     VAR tbl = ADDCOLUMNS ( ALLSELECTED ( dim_client[client_tier] ), "@mc", [Market Change], "@nf", [Net Flows] )
     VAR topMC = TOPN ( 1, tbl, [@mc], DESC )
+    VAR lowMC = TOPN ( 1, tbl, [@mc], ASC )
     VAR topNF = TOPN ( 1, tbl, [@nf], DESC )
+    VAR newMoney = MAXX ( topNF, dim_client[client_tier] ) & " brought the most new money ("
+        & FORMAT ( MAXX ( topNF, [@nf] ) / 1e6, "$#,0.0" ) & "M)"
     RETURN
-        IF (
-            ISBLANK ( [Market Change] ),
-            "Growth by client tier",
-            MAXX ( topMC, dim_client[client_tier] ) & " drove the market gain ("
-                & FORMAT ( MAXX ( topMC, [@mc] ) / 1e9, "$#,0.00" ) & "B); "
-                & MAXX ( topNF, dim_client[client_tier] ) & " brought the most new money ("
-                & FORMAT ( MAXX ( topNF, [@nf] ) / 1e6, "$#,0.0" ) & "M)"
+        SWITCH ( TRUE (),
+            ISBLANK ( [Market Change] ), "Growth by client tier",
+            MAXX ( topMC, [@mc] ) > 0,
+                MAXX ( topMC, dim_client[client_tier] ) & " drove the market gain ("
+                    & FORMAT ( MAXX ( topMC, [@mc] ) / 1e9, "$#,0.00" ) & "B); " & newMoney,
+            "Every tier lost value to markets; " & MAXX ( lowMC, dim_client[client_tier] ) & " lost most ("
+                & FORMAT ( -MAXX ( lowMC, [@mc] ) / 1e9, "$#,0.00" ) & "B); " & newMoney
         )
 
     MEASURE _Measures[Title Region] =
     VAR tbl = ADDCOLUMNS ( ALLSELECTED ( dim_advisor[region] ), "@mc", [Market Change], "@nf", [Net Flows] )
     VAR topMC = TOPN ( 1, tbl, [@mc], DESC )
+    VAR lowMC = TOPN ( 1, tbl, [@mc], ASC )
     VAR topNF = TOPN ( 1, tbl, [@nf], DESC )
     VAR rMC = MAXX ( topMC, dim_advisor[region] )
     VAR rNF = MAXX ( topNF, dim_advisor[region] )
     RETURN
-        IF (
-            ISBLANK ( [Market Change] ),
-            "Growth by advisor region",
-            IF (
-                rMC = rNF,
+        SWITCH ( TRUE (),
+            ISBLANK ( [Market Change] ), "Growth by advisor region",
+            [Market Change] < 0,
+                "Markets cost " & FORMAT ( -[Market Change] / 1e9, "$#,0.00" ) & "B; "
+                    & MAXX ( lowMC, dim_advisor[region] ) & " lost most ("
+                    & FORMAT ( -MAXX ( lowMC, [@mc] ) / 1e9, "$#,0.00" ) & "B); "
+                    & rNF & " brought the most new money",
+            rMC = rNF,
                 rMC & " led on both: " & FORMAT ( MAXX ( topMC, [@mc] ) / 1e9, "$#,0.00" )
                     & "B market gain and " & FORMAT ( MAXX ( topNF, [@nf] ) / 1e6, "$#,0.0" ) & "M new money",
-                rMC & " drove the market gain; " & rNF & " brought the most new money"
-            )
+            rMC & " drove the market gain; " & rNF & " brought the most new money"
         )
 
     // Caveat shown on Page 1 (text box bound to this measure, or paste the text as static)

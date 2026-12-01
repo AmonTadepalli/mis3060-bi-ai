@@ -97,8 +97,85 @@ Expected 2024 title (from the pandas values): **"UHNW drove the market gain ($1.
 Design choices already in the draft: a fallback title when there is no prior year (2020), so it never prints "$0.00B" as an insight; blue/orange/gray instead of green/red for color-vision safety; a `BLANK ()` branch so a client with no usable alpha gets no color.
 
 ### Final DAX and what I changed
-> **TO DO in Power BI (Amon):** apply the measures, then check each title against its visual for 2024, 2023 and 2020, and the alpha colors in the table. Paste the final DAX here and list every change with its reason (for example, a wording change, a number format, or a fix if a title disagrees with the bars). If nothing needed changing, say so and say what you tested.
+The measures were applied exactly as drafted (`powerbi/dax_01_define_measures.dax`), and every 2024 title was checked against its visual in Power BI:
+- Page 1 headline: "AUM grew $2.08B in 2024 (+19.6%): markets +$2.01B, net new money +$0.08B"
+- Waterfall: "Net new money explains only 4% of the $2.08B change" (bars 10.64 → +0.08 → +2.01 → 12.73)
+- Tier bars: "UHNW drove the market gain ($1.57B); Retail brought the most new money ($44.2M)", matching the bars (UHNW $1,572.5M market change, Retail $44.2M net flows)
+- Region bars: "Northeast led on both: $0.70B market gain and $32.2M new money"
+- Page 2 (UHNW): "Top 10 UHNW clients hold 8.1% of the segment's AUM"; the alpha colors are blue for 2.66%, 2.90%, 3.49% and 2.22%, gray for the rest (including −0.71%, which is inside ±2%)
+
+**What testing other years showed.** I computed what each title would say for 2023, 2022 and 2021 from `data/growth_extract.csv`. 2023 and 2021 read correctly (2023 also exercises the second branch of `Title Region`: "Northeast drove the market gain; Mid-Atlantic brought the most new money"). **2022 does not**, because AUM fell and market change was negative:
+- `Title Tier` would say "Retail drove the market gain ($-0.07B)", but every tier lost value to markets (Retail lost the least).
+- `Title Region` would say "Midwest drove the market gain", which is technically true (+$0.02B) but hides that the firm lost $0.78B.
+- `Title Bridge` would say "Net new money explains only -11% of the $-0.70B change", a meaningless share of a negative change.
+
+So I rewrote those three measures to handle a negative year. For 2021–2024 they return exactly the same text as before.
+
+```DAX
+Title Bridge =
+VAR chg = [AUM Change]
+RETURN
+    SWITCH (
+        TRUE (),
+        ISBLANK ( chg ), "Growth bridge needs a prior year",
+        chg >= 0,
+            "Net new money explains only " & FORMAT ( [Net Flows Share of Growth], "0%" ) & " of the "
+                & FORMAT ( chg / 1e9, "$#,0.00" ) & "B change",
+        "AUM fell " & FORMAT ( -chg / 1e9, "$#,0.00" ) & "B: markets "
+            & FORMAT ( [Market Change] / 1e9, "+$#,0.00;-$#,0.00" ) & "B, net new money "
+            & FORMAT ( [Net Flows] / 1e6, "+$#,0.0;-$#,0.0" ) & "M"
+    )
+
+Title Tier =
+VAR tbl = ADDCOLUMNS ( ALLSELECTED ( dim_client[client_tier] ), "@mc", [Market Change], "@nf", [Net Flows] )
+VAR topMC = TOPN ( 1, tbl, [@mc], DESC )
+VAR lowMC = TOPN ( 1, tbl, [@mc], ASC )
+VAR topNF = TOPN ( 1, tbl, [@nf], DESC )
+VAR newMoney = MAXX ( topNF, dim_client[client_tier] ) & " brought the most new money ("
+    & FORMAT ( MAXX ( topNF, [@nf] ) / 1e6, "$#,0.0" ) & "M)"
+RETURN
+    SWITCH (
+        TRUE (),
+        ISBLANK ( [Market Change] ), "Growth by client tier",
+        MAXX ( topMC, [@mc] ) > 0,
+            MAXX ( topMC, dim_client[client_tier] ) & " drove the market gain ("
+                & FORMAT ( MAXX ( topMC, [@mc] ) / 1e9, "$#,0.00" ) & "B); " & newMoney,
+        "Every tier lost value to markets; " & MAXX ( lowMC, dim_client[client_tier] ) & " lost most ("
+            & FORMAT ( -MAXX ( lowMC, [@mc] ) / 1e9, "$#,0.00" ) & "B); " & newMoney
+    )
+
+Title Region =
+VAR tbl = ADDCOLUMNS ( ALLSELECTED ( dim_advisor[region] ), "@mc", [Market Change], "@nf", [Net Flows] )
+VAR topMC = TOPN ( 1, tbl, [@mc], DESC )
+VAR lowMC = TOPN ( 1, tbl, [@mc], ASC )
+VAR topNF = TOPN ( 1, tbl, [@nf], DESC )
+VAR rMC = MAXX ( topMC, dim_advisor[region] )
+VAR rNF = MAXX ( topNF, dim_advisor[region] )
+RETURN
+    SWITCH (
+        TRUE (),
+        ISBLANK ( [Market Change] ), "Growth by advisor region",
+        [Market Change] < 0,
+            "Markets cost " & FORMAT ( -[Market Change] / 1e9, "$#,0.00" ) & "B; "
+                & MAXX ( lowMC, dim_advisor[region] ) & " lost most ("
+                & FORMAT ( -MAXX ( lowMC, [@mc] ) / 1e9, "$#,0.00" ) & "B); "
+                & rNF & " brought the most new money",
+        rMC = rNF,
+            rMC & " led on both: " & FORMAT ( MAXX ( topMC, [@mc] ) / 1e9, "$#,0.00" )
+                & "B market gain and " & FORMAT ( MAXX ( topNF, [@nf] ) / 1e6, "$#,0.0" ) & "M new money",
+        rMC & " drove the market gain; " & rNF & " brought the most new money"
+    )
+```
+Expected 2022 titles after the change: "AUM fell $0.70B: markets -$0.78B, net new money +$75.6M"; "Every tier lost value to markets; UHNW lost most ($0.55B); Retail brought the most new money ($49.3M)"; "Markets cost $0.78B; Northeast lost most ($0.37B); Southeast brought the most new money". 2020 shows the fallback titles ("Growth bridge needs a prior year", "Growth by client tier", "Growth by advisor region").
 
 | Change | Why |
 |---|---|
-| *(fill in after testing)* | |
+| `Title Bridge`, `Title Tier`, `Title Region` get a negative-year branch (above) | In 2022 the drafts called a loss a "market gain" and printed a −11% share of a negative change. 2021–2024 text is unchanged |
+| Data bars on the Top 10 table use a light tint of the theme blue instead of #1F5A99 | Black values on dark blue bars were unreadable |
+| Page 1 cards use a custom format code (`$#,0.00`, `$#,0.0` for Net Flows) | The new Card visual applies display units on its own; the code fixes the decimals ($12.73bn, $77.5M) |
+| Page 2's five KPIs are one multi-value Card, with `[Alpha Signal]` as the reference label on the alpha value | Keeps them aligned in one row; `[Alt Page 2 Cards]` already describes all five |
+| Waterfall → other visuals left at the default interaction instead of None | `Bridge` is disconnected, so a click on it filters nothing either way |
+| Top 10 table: totals off, larger font (values 14, headers 13) | A total row of the top 10 would look like the segment total; the default 10.5 pt was too small at report size |
+| `Title Top 10` reads "Top 10 UHNW clients…" even with no tier filter | Not changed: the firm's 10 largest clients are all UHNW, so `SELECTEDVALUE` returns UHNW. The page is only reached by drill-through, where one tier is always selected |
+
+Verified in Power BI on 2026-11-30: the three measures were updated through DAX query view (Update model), and an `EVALUATE` over `dim_date[year]` returned the expected titles for 2020 (fallbacks), 2021, 2022 (the negative-year branch above) and 2023, with 2024 unchanged.
