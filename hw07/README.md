@@ -11,11 +11,18 @@ hw07/
 ├── README.md                      this file: structure, how to run, Claude Code findings, extract check, filter audit
 ├── design_plan.md                 Part A (audience, wireframes, visual choices, interactions, prototypes) + A.6 formatting measures
 ├── executive_summary.md           Part F summary + audit table
+├── .gitignore                     re-includes the deliverable CSVs; keeps data/clean/ local
 ├── design/
 │   ├── wireframe_page1.png        labeled wireframe, Page 1
 │   ├── wireframe_page2.png        labeled wireframe, Page 2
 │   ├── make_wireframes.py         draws the two wireframes
-│   └── prototypes/                Claude's 4 options for the flows-vs-market split (+ first_render/ with its mistakes)
+│   └── prototypes/                Claude's options for the flows-vs-market split
+│       ├── option_a_waterfall.png
+│       ├── option_b_stacked_bar.png
+│       ├── option_c_100pct_stacked.png
+│       ├── option_d_clustered_by_year.png
+│       ├── make_prototypes.py     draws the 4 options from data/growth_extract.csv
+│       └── first_render/          Claude's first draft of the same 4 images (the "$" label bug, design_plan.md)
 ├── scripts/
 │   ├── 00_make_extract.py         Part A.5: builds data/growth_extract.csv from the clean CSVs
 │   └── 01_reconcile_kpis.py       Part D: pandas KPIs vs reports/powerbi_values.csv, plus the extract check
@@ -38,7 +45,7 @@ hw07/
 └── claude/
     ├── prompts.md                 prompts used for the Claude Desktop steps
     ├── design_critique.md         Part E log
-    ├── before.png / after.png     one accepted critique change
+    └── before.png / after.png     one accepted critique change (to add with Part E; not in the folder yet)
 ```
 
 ### Status
