@@ -1,0 +1,6 @@
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+# the root .gitignore ignores *.csv; the six Wildcat CSVs are deliverables here
+!data/wildcat/*.csv

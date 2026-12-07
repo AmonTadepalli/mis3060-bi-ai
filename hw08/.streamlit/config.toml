@@ -1,0 +1,10 @@
+[theme]
+base = "light"
+primaryColor = "#1F5A99"          # the one accent color (same blue as the Assignment 7 report)
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F3F5F8"
+textColor = "#262730"
+font = "sans serif"
+
+[server]
+headless = true
