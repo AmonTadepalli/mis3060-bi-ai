@@ -1,7 +1,7 @@
 # HW8: Wildcat Capital Insights (Streamlit)
 MIS3060 Business Intelligence with AI | Amon Tadepalli
 
-**App URL:** _TODO: paste the public Streamlit Community Cloud URL here after deploying (main file `hw08/streamlit_app.py`)_
+**App URL:** https://mis3060-bi-ai-nclwtm7wcwct2s6mmrjc5b.streamlit.app/
 
 My Assignment 7 Power BI report (*Where did 2024 growth come from?*) rebuilt as a four-page Streamlit app on the Wildcat Capital Clean data, extended with advisor and client drill-downs. Every KPI is a plain function in `wildcat/metrics.py`, tested against my verified Assignment 6/7 values.
 
