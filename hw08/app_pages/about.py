@@ -26,7 +26,7 @@ the market gain ($1.57B) and the Northeast led the regions ($703.1M). Retail is 
 **$44.2M of net flows, 57% of the firm's new money**, and grew organically by 9.9%. The firm earned
 **$48.7M in fees**, an effective rate of **45.5 bps** on billed assets, and client portfolios beat their
 benchmarks by **1.45 points** (AUM-weighted), which we rate as *in line*. The takeaway: 2024 growth was
-the market's doing, so a push for new money should start with Retail.
+market performance, making Retail a concrete priority for expanding new-money inflows.
 """
 # st.markdown treats a pair of "$" as LaTeX math: escape them so $12.73B ... $2.08B stays text
 st.markdown(SUMMARY.replace("$", "\\$"))

@@ -40,7 +40,7 @@ How I worked: **describe → run → check → understand → save**, with the f
 > Using only these verified 2024 numbers (Ending AUM $12.73B, LY $10.64B, YoY +19.6%, Market Change $2.01B, Net Flows $77.5M, Organic Growth 0.73%, UHNW market change $1.57B, Northeast $703.1M, Retail net flows $44.2M and organic growth 9.87%, fees $48.7M, effective fee rate 45.53 bps, AUM-weighted alpha 1.448% "In line"), write a 120–150 word summary for the managing director. No number that is not in this list.
 
 **What I used:** the draft, 129 words (inside the 120–150 limit). Derived figures were recomputed before use: 96% = 2.007 ÷ 2.085 of the change, 57% = 44.2 ÷ 77.5 of net flows.
-**What I changed:** _TODO (Amon): note your own edits to the wording here, e.g. the closing recommendation._
+**What I changed:** Reworded the closing takeaway to name Retail as a concrete priority for expanding new-money inflows.
 **Audit:** every number maps to a metric function and a test or reconciliation row (table on the About page).
 
 ## Prompt 5: Claude Code review of the whole `hw08/` folder
